@@ -1,0 +1,28 @@
+# Python 缓存文件
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# 虚拟环境
+venv/
+.env/
+
+# 日志文件
+logs/
+*.log
+prober.jsonl
+
+# 状态文件
+state.json
+
+# 编辑器/IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# Docker
+*.env

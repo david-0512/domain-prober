@@ -1,93 +1,157 @@
 # Domain Prober
 
+## 概述
 
+Domain Prober 是一个用于检测域名可用性和 DNS 健康的工具，主要功能：
 
-## Getting started
+1. 检测 DNS 污染（污染差异、权威偏离）  
+2. TTL 异常告警（过低 / 过高）  
+3. 支持 Prometheus 指标采集  
+4. 支持 Telegram 告警  
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+监控结果可通过 **Prometheus** 采集，并通过 Telegram 发送告警。
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.xjdz.gg/devops/domain-prober.git
-git branch -M main
-git push -uf origin main
+## 使用方法
+1. 构建镜像：
+```bash
+docker build .
 ```
 
-## Integrate with your tools
+2. 启动服务：
+```bash
+docker compose up -d
+```
 
-* [Set up project integrations](https://gitlab.xjdz.gg/devops/domain-prober/-/settings/integrations)
+3. 查看日志：
+```bash
+docker compose logs -f dns_prober
+```
 
-## Collaborate with your team
+4. 停止服务：
+```bash
+docker compose down
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+5. 通过 Prometheus 采集指标：
+```bash
+http://localhost:9223/metrics
+```
 
-## Test and Deploy
+. Prometheus 默认端口：9223
+. 日志目录：./logs
+. 状态文件：state.json
 
-Use the built-in continuous integration in GitLab.
+## 配置文件
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+配置文件为 config.yaml，用于定义探测参数和域名列表。
 
-***
+```yaml
+interval_sec: 30           # 探测间隔（秒）
+timeout_sec: 2.0           # DNS 查询超时（秒）
+max_workers: 20            # 并发线程数
 
-# Editing this README
+dns_groups:                # DNS 服务器分组
+  china_isp:               # 国内 ISP DNS
+    - 114.114.114.114
+    - 223.5.5.5
+    - 119.29.29.29
+  public:                  # 公共 DNS
+    - 1.1.1.1
+    - 8.8.8.8
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+defaults:                  # 默认规则
+  polluted_score_threshold: 2     # score 达到此值判定为污染
+  consecutive_trigger: 3          # 连续几次污染才告警
+  ttl_min: 5                      # TTL 下限
+  ttl_max: 3600                   # TTL 上限
 
-## Suggestions for a good README
+domains:                   # 要监控的域名
+  - name: google.com
+    mode: authoritative_compare  # 探测模式，可选 authoritative_compare / cname_track
+    record_types: ["A"]         # 查询记录类型
+    expected:
+      a_allow_any: true          # 是否允许多 IP（多 CDN / Anycast）
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+字段说明
 
-## Name
-Choose a self-explaining name for your project.
+. interval_sec：探测周期（秒）
+. timeout_sec：每次 DNS 查询的超时时间
+. max_workers：线程池最大并发数
+. dns_groups：DNS 服务器分组，可区分国内 ISP 和公共 DNS
+. defaults.polluted_score_threshold：污染分数阈值
+. defaults.consecutive_trigger：连续污染次数阈值
+. defaults.ttl_min / ttl_max：TTL 异常阈值
+    . domains：监控域名列表
+    . name：域名
+    . mode：探测模式
+    . record_types：DNS 查询类型
+    . expected：预期规则，可指定 CNAME 后缀或 IP 数量
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 告警规则
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+1. DNS_DOWN
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+    * 所有 DNS 服务器都无法解析该域名或超时
+    * 触发 Telegram 告警
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+2. POLLUTED
+    * 国内 ISP 与公共 DNS 解析结果不同
+    * 与权威 DNS 偏离
+    * score ≥ polluted_score_threshold
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+3. TTL 异常
+    * TTL < ttl_min → TTL 过低告警
+    * TTL > ttl_max → TTL 过高告警
+    * 告警统一由 alert_rules 模块生成，notifier 模块负责发送。
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+告警统一由 alert_rules 模块生成，notifier 模块负责发送。
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 日志说明
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+* 目录：./logs
+* 文件：prober.jsonl
+* 格式：JSONL，每行 JSON
+* 字段：
+    * @ts：时间戳
+    * @time：可读时间
+    * module：日志来源模块
+    * level：日志级别（INFO/WARN/ERROR）
+    * msg：日志消息
+    * 其他：domain、status、score、ttl 等
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 代码结构
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```
+config.yaml
+state.json
+dns-prober/
+├── __init__.py
+├── __main__.py
+├── requirements.txt
+│
+├── core/
+│   ├── detector.py
+│   ├── models.py
+│
+├── metrics/
+│   ├── dns_probe.py
+│
+├── notifier/
+│   ├── telegram.py
+│
+├── exporter/
+│   ├── prometheus.py
+│
+├── alert_rules/
+│   ├── alert_rules.py
+│
+├── infra/
+│   ├── logger.py
+│   ├── state.py
+│   ├── config.py
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 开发/测试模式
+inject_test_alerts() 可随机修改探测结果触发告警。可用于开发环境打桩测试，确保告警逻辑正确

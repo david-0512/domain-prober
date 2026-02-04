@@ -2,6 +2,11 @@ interval_sec: 30
 timeout_sec: 2.0
 max_workers: 20
 
+telegram:
+  enabled: true
+  token: "8331573257:AAHmPxy1G5lsEHPcBWGpUcUtjkNVkgApr14"
+  chat_id: -5141180652
+
 dns_groups:
   china_isp:
     - 114.114.114.114
@@ -26,11 +31,15 @@ domains:
     record_types: ["A"]
 
   # ===== CDN 域名（多 CDN / 灰度 / boce 风格）=====
-  - name: fdsjksdlkfkslfjklfsd.com
+  - name: web-spj2.xjdz.gg
     mode: cname_track
     expected:
       cname_suffix_any:
         - ".cloudflare.net"
-        - ".cdnvendorA.net"
-        - ".cdnvendorB.net"
+    record_types: ["CNAME","A","AAAA"]
+  - name: spj2.xjdz.gg
+    mode: cname_track
+    expected:
+      cname_suffix_any:
+        - ".cloudflare.net"
     record_types: ["CNAME","A","AAAA"]
