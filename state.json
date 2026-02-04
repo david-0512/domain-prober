@@ -1,0 +1,17 @@
+{
+  "live.example.com": {
+    "consec": 0,
+    "polluted": true
+  },
+  "spj2admin.com": {
+    "consec": 0,
+    "polluted": false
+  },
+  "fdsjksdlkfkslfjklfsd.com": {
+    "consec": 0,
+    "status": "OK"
+  },
+  "google.com": {
+    "consec": 0
+  }
+}

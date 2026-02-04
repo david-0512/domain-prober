@@ -1,0 +1,36 @@
+interval_sec: 30
+timeout_sec: 2.0
+max_workers: 20
+
+dns_groups:
+  china_isp:
+    - 114.114.114.114
+    - 223.5.5.5
+    - 119.29.29.29
+  public:
+    - 1.1.1.1
+    - 8.8.8.8
+
+defaults:
+  polluted_score_threshold: 2
+  consecutive_trigger: 3
+  ttl_min: 5
+  ttl_max: 3600
+
+domains:
+  # ===== A-only 域名（如 spj2admin.com）=====
+  - name: google.com
+    mode: authoritative_compare
+    expected:
+      a_allow_any: true          # 允许多 IP（多 CDN / Anycast）
+    record_types: ["A"]
+
+  # ===== CDN 域名（多 CDN / 灰度 / boce 风格）=====
+  - name: fdsjksdlkfkslfjklfsd.com
+    mode: cname_track
+    expected:
+      cname_suffix_any:
+        - ".cloudflare.net"
+        - ".cdnvendorA.net"
+        - ".cdnvendorB.net"
+    record_types: ["CNAME","A","AAAA"]
