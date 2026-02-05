@@ -9,7 +9,7 @@ class DNSGroupResult:
     ok: bool
 
 @dataclass
-class ProbeResult:
+class DNSProbeResult:
     domain: str
     status: str
     score: int

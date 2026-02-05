@@ -13,5 +13,25 @@
   },
   "google.com": {
     "consec": 0
+  },
+  "spj2.xjdz.gg": {
+    "consec": 0,
+    "slow_consecutive": 3.528913974761963,
+    "timeout_consecutive": true
+  },
+  "web-spj2.xjdz.gg": {
+    "consec": 0,
+    "slow_consecutive": 1.6617531776428223,
+    "timeout_consecutive": true
+  },
+  "web-spj2.xjdz.gg1": {
+    "consec": 29,
+    "timeout_consecutive": true,
+    "slow_consecutive": 0
+  },
+  "spj2.xjdz.gg1": {
+    "consec": 24,
+    "timeout_consecutive": true,
+    "slow_consecutive": 0
   }
 }
