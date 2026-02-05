@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  dns_prober:
+    build: .
+    container_name: dns_prober
+    restart: always
+    volumes:
+      - ./logs:/app/logs        # 持久化日志
+      - ./state.json:/app/state.json
+      - ./config.yaml:/app/config.yaml
+    environment:
+      # 这里放 Telegram 配置
+      - TG_TOKEN=${TG_TOKEN}
+      - TG_CHAT_ID=${TG_CHAT_ID}
+    ports:
+      - "9223:9223"  # Prometheus 端口
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    network_mode: "bridge" 

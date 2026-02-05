@@ -1,0 +1,4 @@
+dnspython
+pyyaml
+requests
+prometheus_client

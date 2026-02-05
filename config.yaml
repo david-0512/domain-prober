@@ -1,36 +1,60 @@
 interval_sec: 30
-timeout_sec: 2.0
+
 max_workers: 20
 
-dns_groups:
-  china_isp:
-    - 114.114.114.114
-    - 223.5.5.5
-    - 119.29.29.29
-  public:
-    - 1.1.1.1
-    - 8.8.8.8
+telegram:
+  enabled: true
+  token: "8331573257:AAHmPxy1G5lsEHPcBWGpUcUtjkNVkgApr14"
+  chat_id: -5141180652
 
-defaults:
-  polluted_score_threshold: 2
-  consecutive_trigger: 3
-  ttl_min: 5
-  ttl_max: 3600
+cdn_detection:
+  enabled: false
+  alerts_limit:
+    timeout_sec: 10.0
+    connect_fail_consecutive: 3
+    slow_threshold: 5.0
+  domains:
+    - name: spj2.xjdz.gg
+      port: 443
+      path: /
+    - name: web-spj2.xjdz.gg
+      port: 443
+      path: /
 
-domains:
-  # ===== A-only 域名（如 spj2admin.com）=====
-  - name: google.com
-    mode: authoritative_compare
-    expected:
-      a_allow_any: true          # 允许多 IP（多 CDN / Anycast）
-    record_types: ["A"]
+dns_detection:
+  enabled: true
+  alerts_limit:
+    timeout_sec: 2.0
+    polluted_score_threshold: 2
+    consecutive_trigger: 3
+    ttl_min: 5
+    ttl_max: 3600
+  dns_groups:
+    china_isp:
+      - 114.114.114.114
+      - 223.5.5.5
+      - 119.29.29.29
+    public:
+      - 1.1.1.1
+      - 8.8.8.8
+  domains:
+    # ===== A-only 域名（如 spj2admin.com）=====
+    - name: google.com
+      mode: authoritative_compare
+      expected:
+        a_allow_any: true          # 允许多 IP（多 CDN / Anycast）
+      record_types: ["A"]
 
-  # ===== CDN 域名（多 CDN / 灰度 / boce 风格）=====
-  - name: fdsjksdlkfkslfjklfsd.com
-    mode: cname_track
-    expected:
-      cname_suffix_any:
-        - ".cloudflare.net"
-        - ".cdnvendorA.net"
-        - ".cdnvendorB.net"
-    record_types: ["CNAME","A","AAAA"]
+    # ===== CDN 域名（多 CDN / 灰度 / boce 风格）=====
+    - name: web-spj2.xjdz.gg
+      mode: cname_track
+      expected:
+        cname_suffix_any:
+          - ".cloudflare.net"
+      record_types: ["CNAME","A","AAAA"]
+    - name: spj2.xjdz.gg
+      mode: cname_track
+      expected:
+        cname_suffix_any:
+          - ".cloudflare.net"
+      record_types: ["CNAME","A","AAAA"]
